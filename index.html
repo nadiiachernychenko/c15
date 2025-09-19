@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>С15 - Низькорівневі API</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #cabbd7, #fdcaca);
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      text-shadow: 1px 1px 5px #000;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      margin: 20px auto;
+      max-width: 500px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    input[type="file"], button {
+      display: block;
+      margin: 10px auto;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    input[type="file"] {
+      background: rgba(255, 255, 255, 0.3);
+      color: #fff;
+    }
+
+    button {
+      background: #ff4b2b;
+      color: white;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff416c;
+    }
+
+    pre {
+      background: rgba(0,0,0,0.4);
+      padding: 10px;
+      border-radius: 10px;
+      overflow-x: auto;
+      color: #00ffcc;
+    }
+
+    video {
+      display: block;
+      margin: 10px auto;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 10px;
+      border: 2px solid #fff;
+    }
+
+    #wasmResult {
+      font-weight: bold;
+      color: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Низькорівневі API браузера</h1>
+
+  <div class="card">
+    <h2>File API</h2>
+    <input type="file" id="fileInput">
+    <pre id="fileContent">Вміст файлу з'явиться тут...</pre> <!-- pre-область для відображення тексту файлу-->
+  </div>
+
+  <div class="card">
+    <h2>WebRTC API (камера)</h2>
+    <video id="video" autoplay></video>
+  </div>
+
+  <div class="card">
+    <h2>WebAssembly API</h2>
+    <p>2 + 3 = <span id="wasmResult">...</span></p>
+  </div>
+
+  <script>
+    // File API:::::
+    const fileInput = document.getElementById('fileInput'); //елемент у якому користувач вибирає файл
+    const fileContent = document.getElementById('fileContent'); //елемент, куди ми будемо виводити що містить файл
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0]; //1 файл беремо якіщо користувач взяв декілька
+      if (!file) return;
+
+      const reader = new FileReader(); //файлридер-спецальний об'єкт браузеру який вміє читати файли із комп'ютеру користувача
+      reader.onload = (evt) => { //подія яка спрацьовує коли файл був усаішно прочитаний
+        fileContent.textContent = evt.target.result; //evt.target.result-текстове соджержання файла (або бінарні данні)
+      };
+      reader.readAsText(file); //прочитй файл як текст
+    });
+
+    // WebRTC API::::
+    const video = document.getElementById('video');
+    navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(err => {
+        console.error('Помилка доступу до камери:', err);
+        video.insertAdjacentText('afterend', 'Не вдалося отримати доступ до камери');
+      });
+
+    // WebAssembly API::::::
+    const wasmCode = new Uint8Array([
+      0x00,0x61,0x73,0x6d,0x01,0x00,0x00,0x00,0x01,0x07,0x01,0x60,0x02,0x7f,0x7f,0x01,
+      0x7f,0x03,0x02,0x01,0x00,0x07,0x07,0x01,0x03,0x61,0x64,0x64,0x00,0x00,0x0a,0x09,
+      0x01,0x07,0x00,0x20,0x00,0x20,0x01,0x6a,0x0b
+    ]);
+
+    WebAssembly.instantiate(wasmCode).then(result => {
+      const { add } = result.instance.exports;
+      document.getElementById('wasmResult').textContent = add(2, 3);
+    });
+  </script>
+
+</body>
+</html>
