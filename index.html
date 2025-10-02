@@ -97,18 +97,18 @@
 
   <script>
     // File API:::::
-    const fileInput = document.getElementById('fileInput'); //елемент у якому користувач вибирає файл
-    const fileContent = document.getElementById('fileContent'); //елемент, куди ми будемо виводити що містить файл
+    const fileInput = document.getElementById('fileInput'); 
+    const fileContent = document.getElementById('fileContent'); 
 
     fileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0]; //1 файл беремо якіщо користувач взяв декілька
+      const file = e.target.files[0]; 
       if (!file) return;
 
-      const reader = new FileReader(); //файлридер-спецальний об'єкт браузеру який вміє читати файли із комп'ютеру користувача
-      reader.onload = (evt) => { //подія яка спрацьовує коли файл був усаішно прочитаний
-        fileContent.textContent = evt.target.result; //evt.target.result-текстове соджержання файла (або бінарні данні)
+      const reader = new FileReader(); 
+      reader.onload = (evt) => { 
+        fileContent.textContent = evt.target.result;
       };
-      reader.readAsText(file); //прочитй файл як текст
+      reader.readAsText(file); 
     });
 
     // WebRTC API::::
